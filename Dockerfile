@@ -1,4 +1,4 @@
-FROM ghcr.io/convex/convex-backend@sha256:3f80ac31cae019a7bf7cd638bf4c2b046e3f0f1038fe673c1e7679c1a43577f7 AS convex
+FROM ghcr.io/convex/convex-backend@sha256:b5e131149f29ab48a6d7a6f0d0c8faf4f72dda35ea6401cb774cd3803d47dabd AS convex
 
 FROM oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS runtime
 WORKDIR /build
