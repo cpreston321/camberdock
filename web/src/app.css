@@ -1,0 +1,397 @@
+@source "../node_modules/@cloudflare/kumo/dist/**/*.{js,jsx,ts,tsx}";
+@import "@cloudflare/kumo/styles";
+@import "tailwindcss";
+
+@theme inline {
+  --color-convex: var(--color-convex);
+  --color-postgres: var(--color-postgres);
+}
+
+/* The colours of setup and sign-in, for the whole panel: warm greens for its greys, teal where Kumo has blue. A dark
+   panel is that deep green itself. */
+:root,
+[data-mode],
+[data-theme] {
+  --deep: #10282e;
+  --ghost-top: #193c44;
+  --ghost-left: #15343b;
+  --ghost-right: #122e35;
+  --color-kumo-canvas: light-dark(#f7faf9, #0b1d22);
+  --color-kumo-base: light-dark(#fff, #10282e);
+  --color-kumo-elevated: light-dark(#f7faf9, #132e35);
+  --color-kumo-recessed: light-dark(#ecf2f0, #0d2227);
+  --color-kumo-tint: light-dark(#f1f6f4, #17353c);
+  --color-kumo-overlay: light-dark(#fafcfb, #17353c);
+  --color-kumo-control: light-dark(#fff, #122c33);
+  --color-kumo-interact: light-dark(#c9d8d3, #35575f);
+  --color-kumo-fill: light-dark(#e0eae6, #1c3d45);
+  --color-kumo-fill-hover: light-dark(#ecf2f0, #24474f);
+  --color-kumo-line: light-dark(rgb(16 40 46 / 0.13), rgb(196 236 224 / 0.17));
+  --color-kumo-hairline: light-dark(#e4ecea, rgb(196 236 224 / 0.1));
+  --color-kumo-brand: light-dark(#0f7a67, #12806c);
+  --color-kumo-brand-hover: light-dark(#0b6555, #159079);
+  --color-kumo-info: light-dark(#1a8f76, #31caa7);
+  --color-kumo-info-tint: light-dark(rgb(49 202 167 / 0.14), rgb(49 202 167 / 0.15));
+  --color-kumo-banner-info: light-dark(rgb(49 202 167 / 0.18), rgb(49 202 167 / 0.2));
+  --color-kumo-badge-blue: light-dark(#0f7a67, #12806c);
+  --color-kumo-success: light-dark(#1fa587, #4fd6ac);
+  --color-kumo-contrast: light-dark(#0b1d22, #eaf4f1);
+  --text-color-kumo-default: light-dark(#13272c, #eaf4f1);
+  --text-color-kumo-strong: light-dark(#0b1d22, #fff);
+  --text-color-kumo-subtle: light-dark(#5a6f73, #9db8b4);
+  --text-color-kumo-brand: light-dark(#0f7a67, #4fd6ac);
+  --text-color-kumo-link: light-dark(#0b6b5a, #7fe6c4);
+  --text-color-kumo-info: light-dark(#0b6b5a, #7fe6c4);
+  --text-color-kumo-success: light-dark(#0b6b5a, #7fe6c4);
+  /* Two parts of one instance, in the colours of its stack. */
+  --code-foreground: var(--text-color-kumo-default);
+  --code-background: transparent;
+  --code-token-comment: var(--text-color-kumo-subtle);
+  --code-token-keyword: light-dark(#a03f1d, #ff9d80);
+  --code-token-function: var(--text-color-kumo-link);
+  --code-token-string: light-dark(#7a5300, #f0cf8a);
+  --code-token-string-expression: light-dark(#7a5300, #f0cf8a);
+  --code-token-constant: light-dark(#0f5f86, #8fd0ee);
+  --code-token-parameter: light-dark(#0f5f86, #8fd0ee);
+  --code-token-punctuation: var(--text-color-kumo-subtle);
+  --code-token-link: var(--text-color-kumo-link);
+  --color-convex: light-dark(#2bb797, #31caa7);
+  --color-postgres: light-dark(#27464e, #d3e3dd);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  @apply bg-kumo-canvas text-kumo-default antialiased;
+  overscroll-behavior-y: none;
+}
+
+/* No double-tap zoom delay on controls, so taps on a phone act at once. */
+a,
+button,
+[role='button'],
+[role='tab'] {
+  touch-action: manipulation;
+}
+
+/* iOS zooms the page into any field whose text is smaller than 16px, and stays zoomed in. */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range']),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* Behind dialogs, search and the phone menu. Kumo fogs the page with its lightest grey; this dims it. */
+.fixed.inset-0:is(.bg-kumo-recessed, .bg-kumo-overlay) {
+  background-color: light-dark(rgb(11 29 34 / 0.68), rgb(2 9 11 / 0.8));
+}
+
+/* One 16px column for icons, dots and group names. Kumo's own offsets centre a larger button, so the small one sits
+   to the left in the closed sidebar. */
+[data-sidebar='menu-button'] > div {
+  translate: 0;
+  [data-state='collapsed'] & {
+    translate: 1px;
+  }
+  > svg {
+    width: 16px;
+    height: 16px;
+    opacity: 0.65;
+    transition: opacity 120ms ease;
+  }
+}
+[data-sidebar='menu-button']:is([data-active], :hover, :focus-visible) > div > svg {
+  opacity: 1;
+}
+[data-sidebar='group-label'] > div > div {
+  padding-inline: 8px;
+}
+
+/* Motion. Quick, and only where it shows a change of state or keeps something from jumping. Menus, dialogs and toasts
+   bring their own from Kumo. Nothing opened from the keyboard waits on an animation. */
+:root {
+  --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
+  interpolate-size: allow-keywords;
+}
+
+/* Independent `scale`, so a press never fights a transform a component already uses. */
+.press,
+[data-kumo-component='Button'] {
+  transition: scale 140ms var(--ease-snap), background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.press:active:not(:disabled),
+[data-kumo-component='Button']:active:not(:disabled) {
+  scale: 0.98;
+}
+
+.page-in {
+  animation: page-in 180ms var(--ease-snap);
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+/* Content that opens in place. Closing removes it at once, which reads as faster. */
+.reveal {
+  overflow: clip;
+  transition: height 200ms var(--ease-snap), opacity 160ms ease;
+  @starting-style {
+    height: 0;
+    opacity: 0;
+  }
+}
+details::details-content {
+  height: 0;
+  overflow: clip;
+  opacity: 0;
+  transition: height 200ms var(--ease-snap), opacity 160ms ease, content-visibility 200ms allow-discrete;
+}
+details[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+
+/* The running-job bar slides out from under the top bar and back. */
+.tray {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows 180ms var(--ease-snap), opacity 140ms ease, visibility 180ms;
+}
+.tray[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+.tray > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* A log line or value replaced by a newer one. */
+.swap {
+  animation: swap 160ms ease;
+}
+@keyframes swap {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The newest health check rises into the row of bars, so a live fleet looks alive. */
+.check-in {
+  transform-origin: bottom;
+  animation: check-in 320ms var(--ease-snap);
+}
+@keyframes check-in {
+  from {
+    transform: scaleY(0.2);
+    opacity: 0.3;
+  }
+}
+
+/* Meters follow their reading instead of jumping to it. */
+.level {
+  transition: width 400ms var(--ease-snap), background-color 200ms ease;
+}
+
+/* Browsers paint a filled-in password field pale yellow. The delay outlasts any visit, so the page's own colour stays. */
+.on-deep:autofill {
+  -webkit-text-fill-color: #fff;
+  transition: background-color 99999s;
+}
+
+/* Loading. Nothing shows for the first moment, so a quick answer never flashes. Then the shape of what is coming
+   breathes from top to bottom, and the content fades in where it stood. */
+.bones {
+  animation: swap 200ms 140ms ease both;
+}
+.bone {
+  border-radius: 4px;
+  background-color: var(--color-kumo-fill);
+  animation: bone 1.5s calc(var(--at, 0) * 110ms) ease-in-out infinite alternate;
+}
+@keyframes bone {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+.page > :not(:first-child, .bones) {
+  animation: swap 200ms ease;
+}
+
+/* The logo while the panel starts. It lives outside React, so it is there before the script is and never restarts. */
+#boot {
+  position: fixed;
+  inset: 0;
+  display: none;
+  place-items: center;
+}
+#root:empty + #boot,
+#root:has(> .starting) + #boot {
+  display: grid;
+  animation: swap 300ms 180ms ease both;
+}
+#boot g {
+  animation: boot 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+#boot g:nth-of-type(2) {
+  --lift: -9px;
+  animation-delay: 90ms;
+}
+#boot g:nth-of-type(3) {
+  --lift: -18px;
+  animation-delay: 180ms;
+}
+/* The script sets the mode. Until it runs, follow the system, so a dark panel does not start with a white flash. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) body {
+    background-color: #0b1d22;
+  }
+}
+@keyframes boot {
+  0%,
+  15%,
+  85%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 var(--lift, 0);
+  }
+}
+
+/* Setup and sign-in: the layers of the logo dock one by one. Rare enough to take its time. */
+.berth-layer {
+  transition: translate 700ms var(--ease-snap);
+}
+.berth-face {
+  transition: fill 500ms ease, stroke 500ms ease;
+}
+.berth-hover {
+  animation: berth-hover 3.6s ease-in-out infinite alternate;
+}
+@keyframes berth-hover {
+  to {
+    translate: 0 -7px;
+  }
+}
+
+/* Something is being done to it: a light runs round the edge of its berth. */
+.berth-light {
+  stroke-dasharray: 16 84;
+  animation: berth-light 2.4s linear infinite;
+}
+@keyframes berth-light {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+/* A new one comes down layer by layer, one that is deleted sinks out of its berth. */
+.docking .berth-plate {
+  animation: berth-dock 620ms calc(var(--layer) * 130ms) var(--ease-snap) both;
+}
+@keyframes berth-dock {
+  from {
+    opacity: 0;
+    translate: 0 -34px;
+  }
+}
+.sinking {
+  pointer-events: none;
+  animation: berth-gone 700ms ease forwards;
+}
+.sinking .berth-plate {
+  animation: berth-sink 620ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+@keyframes berth-sink {
+  to {
+    opacity: 0;
+    translate: 0 40px;
+  }
+}
+@keyframes berth-gone {
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* Once, when it answers again after an outage. */
+.berth-back {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: berth-back 1100ms ease-out both;
+}
+@keyframes berth-back {
+  from {
+    opacity: 0.9;
+    scale: 0.8;
+  }
+  to {
+    opacity: 0;
+    scale: 1.25;
+  }
+}
+
+@keyframes title-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* The page title moves into the top bar once the heading has scrolled away. */
+@supports (animation-timeline: scroll()) {
+  /* Hidden to begin with: a page too short to scroll has no timeline, and its heading is always in view. */
+  .bar-title {
+    opacity: 0;
+    animation: title-in linear both;
+    animation-timeline: scroll(root);
+    animation-range: 44px 84px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-in,
+  .check-in {
+    animation: swap 160ms ease;
+  }
+  .press:active:not(:disabled),
+  [data-kumo-component='Button']:active:not(:disabled) {
+    scale: 1;
+  }
+  .berth-hover,
+  .berth-light,
+  .docking .berth-plate,
+  .sinking .berth-plate,
+  .bone,
+  #boot g {
+    animation: none;
+  }
+  .berth-light {
+    stroke-dasharray: none;
+  }
+  .berth-back {
+    display: none;
+  }
+  .berth-layer,
+  .reveal,
+  .tray,
+  .level,
+  details::details-content {
+    transition-duration: 0ms;
+  }
+}

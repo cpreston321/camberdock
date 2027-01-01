@@ -1,0 +1,15 @@
+/public/
+data/
+node_modules/
+web/node_modules/
+dashboard/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+.DS_Store
+
+.playwright-cli/
+output/

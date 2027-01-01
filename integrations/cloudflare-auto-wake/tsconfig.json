@@ -1,0 +1,1 @@
+{"compilerOptions":{"strict":true,"noEmit":true,"target":"ESNext","module":"ESNext","moduleResolution":"bundler","lib":["ESNext","DOM"],"types":[],"skipLibCheck":true,"noUnusedLocals":true},"include":["src/**/*.ts"]}

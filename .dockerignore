@@ -1,0 +1,12 @@
+web/node_modules
+public
+data
+tests
+.git
+screenshot.png
+dashboard
+node_modules
+.env*
+*.pem
+*.key
+*.log

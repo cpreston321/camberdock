@@ -1,0 +1,29 @@
+name: Move live forward
+# Coolify deploys the `live` branch, so a commit on main goes live only once Verify has passed on it.
+on:
+  workflow_run:
+    workflows: [Verify]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: live
+jobs:
+  live:
+    # A fork's pull request can also come from a branch called main; only a push here counts.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fast-forward live to the checked commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/live...$SHA" --jq .status)
+          case "$status" in
+            ahead) gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/live" -f sha="$SHA" -F force=false --jq .object.sha ;;
+            identical | behind) echo "live already has $SHA" ;;
+            *) echo "::error::live has commits that main does not ($status)"; exit 1 ;;
+          esac

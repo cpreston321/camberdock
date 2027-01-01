@@ -1,0 +1,62 @@
+services:
+  backend:
+    image: 'ghcr.io/convex/convex-backend:${CONVEX_TAG:-latest}'
+    stop_grace_period: 10s
+    stop_signal: SIGINT
+    cpus: __BACKEND_CPUS__
+    mem_limit: __BACKEND_MEMORY__
+    memswap_limit: __BACKEND_MEMORY__
+    pids_limit: 512
+    environment:
+      - 'INSTANCE_NAME=${INSTANCE_NAME:-convex-self-hosted}'
+      - 'INSTANCE_SECRET=${INSTANCE_SECRET:?}'
+      - 'CONVEX_RELEASE_VERSION_DEV=${CONVEX_RELEASE_VERSION_DEV:-}'
+      - 'ACTIONS_USER_TIMEOUT_SECS=${ACTIONS_USER_TIMEOUT_SECS:-}'
+      - 'CONVEX_CLOUD_ORIGIN=${CONVEX_CLOUD_ORIGIN:?}'
+      - 'CONVEX_SITE_ORIGIN=${CONVEX_SITE_ORIGIN:?}'
+      - 'POSTGRES_URL=${POSTGRES_URL:?}'
+      - 'DISABLE_BEACON=${DISABLE_BEACON:-true}'
+      - 'REDACT_LOGS_TO_CLIENT=${REDACT_LOGS_TO_CLIENT:-true}'
+      # Convex keeps old document versions for 14 days unless told otherwise. Its own reference setup uses 2.
+      - 'DOCUMENT_RETENTION_DELAY=${DOCUMENT_RETENTION_DELAY:-172800}'
+      - 'RUST_LOG=${RUST_LOG:-info}'
+      - 'RUST_BACKTRACE=${RUST_BACKTRACE:-}'
+      - 'DO_NOT_REQUIRE_SSL=${DO_NOT_REQUIRE_SSL:-1}'
+      - EXPORT_STORAGE_GET_CONCURRENCY=4
+      - EXPORT_MAX_INFLIGHT_PREFETCH_BYTES=8388608
+      - EXPORT_WORKER_PAGE_SIZE=100
+      - MALLOC_ARENA_MAX=2
+      # Without this, anyone can read /metrics on the instance's public addresses.
+      - 'DISABLE_METRICS_ENDPOINT=${DISABLE_METRICS_ENDPOINT:-true}'
+    volumes:
+      - convex-data:/convex/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: 'curl -f http://localhost:3210/version'
+      interval: 5s
+      start_period: 10s
+  postgres:
+    image: 'postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325'
+    cpus: __POSTGRES_CPUS__
+    mem_limit: __POSTGRES_MEMORY__
+    memswap_limit: __POSTGRES_MEMORY__
+    pids_limit: 256
+    shm_size: 1gb
+    environment:
+      - POSTGRES_USER=postgres
+      - 'POSTGRES_PASSWORD=${DB_PASSWORD:?}'
+      - POSTGRES_DB=convex_self_hosted
+    volumes:
+      - 'postgres-data:/var/lib/postgresql/data'
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'pg_isready -U postgres'
+      interval: 5s
+      timeout: 5s
+      retries: 5
+volumes:
+  postgres-data: null
+  convex-data: null

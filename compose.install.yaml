@@ -1,0 +1,40 @@
+# What install.sh adds to docker-compose.yaml: a ready-made image, an address and a way in over SSH.
+services:
+  panel:
+    image: '${CAMBERDOCK_IMAGE:?}'
+    pull_policy: missing
+    # Reachable from the server only, for an SSH tunnel when the address does not work.
+    ports:
+      - '127.0.0.1:${CAMBERDOCK_PORT:-43900}:3000'
+    # One file of the proxy's, so the panel can add its own address when it sets up Cloudflare Access.
+    volumes:
+      - '${CAMBERDOCK_ROUTE_FILE:-/dev/null}:/run/camberdock/route.yaml'
+      # The panel asks for an update in one folder and reads how it went in the other. It cannot write what the server says.
+      - './updates/ask:/run/camberdock/ask'
+      - './updates/told:/run/camberdock/told:ro'
+    environment:
+      - 'CAMBERDOCK_FOLLOW=${CAMBERDOCK_FOLLOW:-}'
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=coolify
+      - 'traefik.http.routers.camberdock.rule=Host(`${CAMBERDOCK_HOST:?}`)'
+      - traefik.http.routers.camberdock.entrypoints=https
+      - traefik.http.routers.camberdock.tls=true
+      - traefik.http.routers.camberdock.tls.certresolver=letsencrypt
+      - traefik.http.routers.camberdock.service=camberdock
+      - traefik.http.services.camberdock.loadbalancer.server.port=3000
+      - 'traefik.http.routers.camberdock-http.rule=Host(`${CAMBERDOCK_HOST:?}`)'
+      - traefik.http.routers.camberdock-http.entrypoints=http
+      - traefik.http.routers.camberdock-http.service=camberdock
+      - traefik.http.routers.camberdock-http.middlewares=camberdock-https
+      - traefik.http.middlewares.camberdock-https.redirectscheme.scheme=https
+      # Coolify can run Caddy instead of Traefik.
+      - caddy_ingress_network=coolify
+      - 'caddy_0=https://${CAMBERDOCK_HOST:?}'
+      - 'caddy_0.reverse_proxy={{upstreams 3000}}'
+  sandbox:
+    image: '${CAMBERDOCK_IMAGE:?}'
+    pull_policy: missing
+  builder:
+    image: '${CAMBERDOCK_IMAGE:?}'
+    pull_policy: missing

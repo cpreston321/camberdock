@@ -1,0 +1,31 @@
+name: Verify
+on:
+  push:
+    # With only a tag filter here, GitHub skips every branch push.
+    branches: ['**', '!live']
+    tags-ignore: ['v*']
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.5.0
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run build
+      - run: bun test tests --parallel
+      - run: bun audit && cd web && bun audit
+      - run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.28.0 git /repo --redact --no-banner
+      - run: shellcheck install.sh
+      - run: docker build -t camberdock:review .
+      - run: scripts/smoke.sh

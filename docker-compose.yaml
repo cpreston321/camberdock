@@ -1,0 +1,180 @@
+services:
+  panel:
+    build: .
+    restart: unless-stopped
+    cpus: 1
+    mem_limit: 1G
+    environment:
+      - 'API_TOKENS=${API_TOKENS:-}'
+      - 'TEAM_ROLES=${TEAM_ROLES:-}'
+      - 'PUBLIC_STATUS=${PUBLIC_STATUS:-}'
+      - 'PUBLIC_STATUS_INSTANCES=${PUBLIC_STATUS_INSTANCES:-}'
+      - 'PUBLIC_STATUS_TITLE=${PUBLIC_STATUS_TITLE:-}'
+      - 'PANEL_PASSWORD=${PANEL_PASSWORD:-}'
+      - 'CF_ACCESS_TEAM_DOMAIN=${CF_ACCESS_TEAM_DOMAIN:-}'
+      - 'CF_ACCESS_AUD=${CF_ACCESS_AUD:-}'
+      - 'COOLIFY_API_URL=${COOLIFY_API_URL:-http://coolify:8080}'
+      - 'SETUP_CODE=${SETUP_CODE:-}'
+      - 'SETUP_WIZARD=${SETUP_WIZARD:-on}'
+      - 'CAMBERDOCK_DEMO=${CAMBERDOCK_DEMO:-false}'
+      - 'CONFIG_BACKUP_PLAINTEXT=${CONFIG_BACKUP_PLAINTEXT:-false}'
+      - 'PROVISION_PAID=${PROVISION_PAID:-false}'
+      - 'HOSTINGER_API_TOKEN=${HOSTINGER_API_TOKEN:-}'
+      - 'HOSTINGER_PAYMENT_METHOD_ID=${HOSTINGER_PAYMENT_METHOD_ID:-}'
+      - 'HETZNER_API_TOKEN=${HETZNER_API_TOKEN:-}'
+      - 'PROVISION_COOLIFY_KEY_UUID=${PROVISION_COOLIFY_KEY_UUID:-}'
+      - 'PROVISION_SSH_PUBLIC_KEY=${PROVISION_SSH_PUBLIC_KEY:-}'
+      - 'PROVISION_MAX_CHARGE=${PROVISION_MAX_CHARGE:-100}'
+      - 'PROVISION_WAIT_MINUTES=${PROVISION_WAIT_MINUTES:-20}'
+      - 'PROVISION_POLL_SECONDS=${PROVISION_POLL_SECONDS:-15}'
+      - 'COST_CURRENCY=${COST_CURRENCY:-USD}'
+      - 'COST_CPU_CORE_MONTH=${COST_CPU_CORE_MONTH:-2}'
+      - 'COST_MEMORY_GB_MONTH=${COST_MEMORY_GB_MONTH:-1}'
+      - 'COST_MIN_COVERAGE=${COST_MIN_COVERAGE:-0.6}'
+      - 'COST_WINDOW_DAYS=${COST_WINDOW_DAYS:-7}'
+      - 'UPKEEP_CLEANUP=${UPKEEP_CLEANUP:-preview}'
+      - 'UPKEEP_MIN_AGE_DAYS=${UPKEEP_MIN_AGE_DAYS:-14}'
+      - 'AUTO_WAKE=${AUTO_WAKE:-false}'
+      - 'AUTO_WAKE_SECRET=${AUTO_WAKE_SECRET:-}'
+      - 'CONFIG_BACKUP_KEY=${CONFIG_BACKUP_KEY:-}'
+      - 'CONFIG_BACKUP_HOURS=${CONFIG_BACKUP_HOURS:-24}'
+      - 'CONFIG_BACKUP_KEEP=${CONFIG_BACKUP_KEEP:-14}'
+      - 'CONFIG_BACKUP_OFFSITE=${CONFIG_BACKUP_OFFSITE:-true}'
+      - 'CONFIG_BACKUP_OFFSITE_KEEP=${CONFIG_BACKUP_OFFSITE_KEEP:-60}'
+      - 'COOLIFY_TOKEN=${COOLIFY_TOKEN:-}'
+      - 'CLOUDFLARE_API_TOKEN=${CLOUDFLARE_API_TOKEN:-}'
+      - 'SERVER_IP=${SERVER_IP:-}'
+      - 'INSTANCE_AWS_ACCESS_KEY_ID=${INSTANCE_AWS_ACCESS_KEY_ID:-}'
+      - 'INSTANCE_AWS_SECRET_ACCESS_KEY=${INSTANCE_AWS_SECRET_ACCESS_KEY:-}'
+      - 'INSTANCE_S3_ENDPOINT_URL=${INSTANCE_S3_ENDPOINT_URL:-}'
+      - 'DASHBOARD_URL=${DASHBOARD_URL:-}'
+      - 'BACKUP_S3_BUCKET=${BACKUP_S3_BUCKET:-}'
+      - 'BACKUP_HOUR=${BACKUP_HOUR:-off}'
+      - 'GITHUB_TOKEN=${GITHUB_TOKEN:-}'
+      - 'ALERT_WEBHOOK_URL=${ALERT_WEBHOOK_URL:-}'
+      - 'HEARTBEAT_URL=${HEARTBEAT_URL:-}'
+      - 'AUTOFIX=${AUTOFIX:-false}'
+      - 'OIDC_ISSUER=${OIDC_ISSUER:-}'
+      - 'OIDC_JWKS_URL=${OIDC_JWKS_URL:-}'
+      - 'OIDC_AUDIENCE=${OIDC_AUDIENCE:-}'
+      - 'OIDC_SUBJECTS=${OIDC_SUBJECTS:-}'
+      - 'COOLIFY_SERVER_UUID=${COOLIFY_SERVER_UUID:-}'
+      - 'COOLIFY_DESTINATION_UUID=${COOLIFY_DESTINATION_UUID:-}'
+      - 'BACKUP_S3_ENDPOINT_URL=${BACKUP_S3_ENDPOINT_URL:-}'
+      - 'BACKUP_S3_ACCESS_KEY_ID=${BACKUP_S3_ACCESS_KEY_ID:-}'
+      - 'BACKUP_S3_SECRET_ACCESS_KEY=${BACKUP_S3_SECRET_ACCESS_KEY:-}'
+      - 'BACKUP_RETENTION_DAYS=${BACKUP_RETENTION_DAYS:-14}'
+      - 'SERVER_REFRESH_SECONDS=${SERVER_REFRESH_SECONDS:-60}'
+      - 'MIGRATION_DNS_WAIT_SECONDS=${MIGRATION_DNS_WAIT_SECONDS:-900}'
+      - 'MIGRATION_SOAK_MINUTES=${MIGRATION_SOAK_MINUTES:-15}'
+      - 'BACKUP_KEEP=${BACKUP_KEEP:-5}'
+      - 'BACKUP_VERIFY_URL=${BACKUP_VERIFY_URL:-}'
+      - 'BACKUP_VERIFY_ADMIN_KEY=${BACKUP_VERIFY_ADMIN_KEY:-}'
+      - 'BACKUP_VERIFY_EVERY_DAYS=${BACKUP_VERIFY_EVERY_DAYS:-7}'
+      - 'BACKUP_MAX_AGE_HOURS=${BACKUP_MAX_AGE_HOURS:-26}'
+      - 'BACKUP_RETRY_MINUTES=${BACKUP_RETRY_MINUTES:-15,60,240}'
+      - 'RECOVERY_PLAN_MINUTES=${RECOVERY_PLAN_MINUTES:-60}'
+      - 'CLOUDFLARE_PROXIED=${CLOUDFLARE_PROXIED:-true}'
+      - 'CHECK_CONCURRENCY=${CHECK_CONCURRENCY:-6}'
+      - 'CHECK_INTERVAL_SECONDS=${CHECK_INTERVAL_SECONDS:-30}'
+      - 'FUNCTION_INSIGHTS=${FUNCTION_INSIGHTS:-true}'
+      - 'CODE_HISTORY=${CODE_HISTORY:-true}'
+      - 'FUNCTION_POLL_SECONDS=${FUNCTION_POLL_SECONDS:-60}'
+      - 'COOLIFY_REFRESH_SECONDS=${COOLIFY_REFRESH_SECONDS:-120}'
+      - 'IMAGES_KEPT=${IMAGES_KEPT:-5}'
+      - 'INSTANCE_STORAGE=${INSTANCE_STORAGE:-local}'
+      - 'DASHBOARD_AUTO_UPDATE=${DASHBOARD_AUTO_UPDATE:-false}'
+      - 'ALLOW_GIT_DEPLOYS=${ALLOW_GIT_DEPLOYS:-false}'
+      - 'DATABASE_QUERIES=${DATABASE_QUERIES:-false}'
+      - 'AUTO_PIN=${AUTO_PIN:-false}'
+      - 'LOG_CHECK_SECONDS=${LOG_CHECK_SECONDS:-}'
+      - 'EXPORT_LIMIT_MINUTES=${EXPORT_LIMIT_MINUTES:-}'
+      - 'GIT_POLL_SECONDS=${GIT_POLL_SECONDS:-}'
+      - 'METRIC_EVERY_SECONDS=${METRIC_EVERY_SECONDS:-}'
+      - 'UPDATE_CHECK_HOURS=${UPDATE_CHECK_HOURS:-}'
+      - 'STORAGE_QUIET_DAYS=${STORAGE_QUIET_DAYS:-}'
+      - 'BACKEND_CONTAINER_TEMPLATE=${BACKEND_CONTAINER_TEMPLATE:-}'
+      - DOCKER_HOST=tcp://docker-proxy:2375
+    # Coolify's API is reached over Coolify's own network. Only the panel joins it: the Docker
+    # proxy below stays on this application's private network.
+    networks:
+      - default
+      - coolify
+    volumes:
+      - 'panel-data:/data'
+      - 'sandbox-sockets:/run/sandbox'
+      - 'builder-sockets:/run/builder'
+    depends_on:
+      - docker-proxy
+  # Rehearsals run a throwaway Convex here with app code and a copy of an instance's data. It has no network, and
+  # its environment is emptied first because Coolify gives every container the application's variables.
+  sandbox:
+    build: .
+    restart: unless-stopped
+    network_mode: none
+    command: ['env', '-i', 'PATH=/usr/local/bin:/usr/bin:/bin', 'HOME=/sandbox', 'bun', 'server/rehearsal/sandbox.ts']
+    # A health check would run with that environment beside the app code.
+    healthcheck:
+      disable: true
+    cpus: 2
+    mem_limit: 2G
+    pids_limit: 512
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges
+    volumes:
+      - 'sandbox-sockets:/run/sandbox'
+  # Installs and bundles code from linked repositories. Like the sandbox it has no network and an emptied environment.
+  # Root only starts that code as a user who can do nothing; each build ends the container, so none leaves anything.
+  builder:
+    build: .
+    restart: unless-stopped
+    network_mode: none
+    user: '0:1000'
+    command: ['env', '-i', 'PATH=/usr/local/bin:/usr/bin:/bin', 'HOME=/work', 'bun', 'server/builder/supervisor.ts']
+    healthcheck:
+      disable: true
+    cpus: 2
+    mem_limit: 2G
+    pids_limit: 512
+    read_only: true
+    tmpfs:
+      - '/tmp:size=64m,mode=1777'
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+    security_opt:
+      - no-new-privileges
+    volumes:
+      - 'builder-sockets:/run/builder'
+      - 'builder-work:/work'
+  # Only the proxy mounts the socket. Database exec requires explicit opt-in.
+  docker-proxy:
+    image: 'wollomatic/socket-proxy:1@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045'
+    restart: unless-stopped
+    user: '0:0'
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges
+    mem_limit: 64M
+    command:
+      - '-listenip=0.0.0.0'
+      - '-allowfrom=panel'
+      - '-allowGET=/(_ping|info|images/json|containers/json|containers/[^/]+/(json|stats)|images/.+/json)'
+      - '-allowPOST=/(images/(create|[^/]+/tag))'
+      - '-allowDELETE=/images/.+:fleet-[0-9a-f]+'
+    volumes:
+      - '/var/run/docker.sock:/var/run/docker.sock:ro'
+networks:
+  coolify:
+    external: true
+volumes:
+  panel-data: null
+  sandbox-sockets: null
+  builder-sockets: null
+  builder-work: null

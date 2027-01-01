@@ -1,0 +1,2 @@
+# A made-up key in a test for reading pasted .env files.
+tests/env-file.test.ts:private-key:34

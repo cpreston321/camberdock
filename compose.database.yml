@@ -1,0 +1,9 @@
+# Optional. The proxy can restrict paths but cannot restrict the command body.
+services:
+  docker-proxy:
+    command:
+      - '-listenip=0.0.0.0'
+      - '-allowfrom=panel'
+      - '-allowGET=/(_ping|info|images/json|containers/json|containers/[^/]+/(json|stats)|images/.+/json|exec/[a-f0-9]+/json)'
+      - '-allowPOST=/(images/(create|[^/]+/tag)|containers/postgres-[a-z0-9]+/exec|exec/[a-f0-9]+/start)'
+      - '-allowDELETE=/images/.+:fleet-[0-9a-f]+'

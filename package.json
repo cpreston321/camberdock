@@ -1,0 +1,21 @@
+{
+  "name": "camberdock",
+  "private": true,
+  "scripts": {
+    "start": "bun server.ts",
+    "test": "bun test tests --parallel",
+    "build": "cd web && bun install --frozen-lockfile && bun run build",
+    "check": "tsc --noEmit",
+    "benchmark": "bun scripts/benchmark.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "typescript": "7.1.2"
+  },
+  "version": "0.3.0-beta.1",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "acorn": "8.19.2",
+    "jose": "6.3.1"
+  }
+}

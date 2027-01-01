@@ -1,0 +1,26 @@
+// Copy to wrangler.local.jsonc, replace the example hostnames, then:
+//   npx wrangler secret put WAKE_SECRET -c wrangler.local.jsonc   (the panel's AUTO_WAKE_SECRET)
+//   npx wrangler deploy -c wrangler.local.jsonc
+// Editing this file in place works too, without -c.
+// See docs/auto-wake.md in the Camberdock repository.
+{
+  "name": "camberdock-auto-wake",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // Development addresses only. Never add production hostnames: the panel refuses them anyway, but the
+  // Worker should not sit in front of production traffic at all.
+  "routes": [
+    { "pattern": "shop-dev.example.com/*", "zone_name": "example.com" },
+    { "pattern": "shop-dev-site.example.com/*", "zone_name": "example.com" }
+  ],
+  "vars": {
+    "PANEL_WAKE_URL": "https://panel.example.com/api/wake/v1",
+    "ALLOWED_HOSTS": "shop-dev.example.com,shop-dev-site.example.com",
+    "HOLD_SECONDS": "25"
+  }
+  // Secrets, set with `wrangler secret put`: WAKE_SECRET, and with Cloudflare Access in front of the panel,
+  // CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET.
+}
